@@ -1,8 +1,10 @@
 import sys
 import unittest
+from typing import cast
 from unittest.mock import mock_open, patch
 
 from polyapi.cli import execute_from_cli
+from polyapi.deployables import SyncDeployment
 from polyapi.function_cli import function_add_or_update
 from polyapi.sync import sync_function_and_get_id
 
@@ -45,11 +47,12 @@ class CachePolyLibraryTest(unittest.TestCase):
             self.assertIs(add.call_args.kwargs["cache_poly_library"], expected)
 
     def test_sync_sends_api_field_name(self):
-        deployable = {
+        # only the fields sync_function_and_get_id reads
+        deployable = cast(SyncDeployment, {
             "type": "server-function", "instance": "https://example.com", "context": "demo", "name": "bar",
             "description": "", "config": {"cache_poly_library": True},
             "types": {"returns": {"type": "str", "typeSchema": None}, "params": []},
-        }
+        })
         with patch("polyapi.sync.get_api_key_and_url", return_value=("key", "https://example.com")), \
              patch("polyapi.sync.http_client.post") as post:
             sync_function_and_get_id(deployable, "code")
