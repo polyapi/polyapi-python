@@ -96,6 +96,7 @@ class PolyDeployable(TypedDict, total=False):
 class PolyServerFunction(PolyDeployable):
     logs_enabled: NotRequired[bool]
     always_on: NotRequired[bool]
+    cache_poly_library: NotRequired[bool]
     visibility: NotRequired[Visibility]
 
 
