@@ -28,6 +28,7 @@ def function_add_or_update(
     image: Optional[str],
     generate: bool = True,
     execution_api_key: str = "",
+    cache_poly_library: Optional[bool] = None,
 ):
     verb = "Updating" if _func_already_exists(context, name) else "Adding"
     ftype = "server" if server else "client"
@@ -51,6 +52,9 @@ def function_add_or_update(
     if logs_enabled is None:
         logs_enabled = parsed["config"].get("logs_enabled", None)
 
+    if cache_poly_library is None:
+        cache_poly_library = parsed["config"].get("cache_poly_library", None)
+
     data = {
         "context": context or parsed["context"],
         "name": name,
@@ -71,6 +75,9 @@ def function_add_or_update(
 
     if server and image:
         data["image"] = image
+
+    if server and cache_poly_library is not None:
+        data["cachePolyLibrary"] = cache_poly_library
 
     if server and parsed["dependencies"]:
         print_yellow(

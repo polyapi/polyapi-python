@@ -103,6 +103,28 @@ def bar():
     return "Hello World"
 ```
 
+### Cache the Poly library
+
+By default every container start builds the Poly library again. With `cachePolyLibrary` on, it is built once per deploy and reused, so replicas start faster. Use it for always-on functions.
+
+Set it on the command line:
+
+```bash
+python -m polyapi function add <function_name> foo.py --server --cache-poly-library
+```
+
+or in the function file:
+
+```python
+polyConfig: PolyServerFunction = {
+    "name": "bar",
+    "context": "mycontext",
+    "cache_poly_library": True,
+}
+```
+
+Set it to `False` (or pass `--cache-poly-library=false`) to turn it off. Leaving it out keeps the value the function already has. Redeploy the function to pick up changed client functions.
+
 ## Complex Types In Server Functions
 
 You can define arbitrarily complex argument and return types using TypedDicts.

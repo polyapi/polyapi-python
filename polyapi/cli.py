@@ -128,11 +128,13 @@ def execute_from_cli():
     fn_add_parser.add_argument("--skip-generate", action="store_true", help="Skip running generate after function add command, especially useful if you are deploying a bunch of functions at once. Run generate manually at the end!")
     fn_add_parser.add_argument("--image", type=str, default=None, help="Docker image to use when deploying a server function")
     fn_add_parser.add_argument("--generate-contexts", type=str, help="Server function only – only include certain contexts to speed up function execution")
+    fn_add_parser.add_argument("--cache-poly-library", nargs="?", const="true", choices=["true", "false"], type=str.lower, default=None, help="Server function only - build the Poly library once per deploy and reuse it on later container starts")
     fn_add_parser.add_argument("--visibility", type=str, default="environment", help="Specifies the visibility of a function. Options: PUBLIC, TENANT, ENVIRONMENT. Case insensitive")
 
     def add_function(args):
         initialize_config()
         logs_enabled = args.logs == "enabled" if args.logs else None
+        cache_poly_library = args.cache_poly_library == "true" if args.cache_poly_library else None
         err = ""
         visibility = args.visibility.upper()
         if args.server and args.client:
@@ -145,6 +147,8 @@ def execute_from_cli():
             err = "Option `image` is only for server functions (--server)."
         elif args.generate_contexts and not args.server:
             err = "Option `generate-contexts` is only for server functions (--server)."
+        elif cache_poly_library and not args.server:
+            err = "Option `cache-poly-library` is only for server functions (--server)."
         elif visibility not in ["PUBLIC", "TENANT", "ENVIRONMENT"]:
             err = "Invalid visiblity argument, visibility must be one of ['PUBLIC', 'TENANT', 'ENVIRONMENT']"
 
@@ -166,6 +170,7 @@ def execute_from_cli():
             generate_contexts=args.generate_contexts,
             visibility=visibility,
             image=args.image,
+            cache_poly_library=cache_poly_library,
         )
 
     fn_add_parser.set_defaults(command=add_function)

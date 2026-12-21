@@ -64,6 +64,8 @@ def sync_function_and_get_id(deployable: SyncDeployment, code: str) -> str:
         "returnTypeSchema": deployable["types"]["returns"]["typeSchema"],
         "arguments": [{**p, "key": p["name"], "type": get_jsonschema_type(p["type"])  } for p in deployable["types"]["params"]],
     }
+    if "cache_poly_library" in payload:
+        payload["cachePolyLibrary"] = payload.pop("cache_poly_library")
     response = http_client.post(url, headers=headers, json=payload)
     response.raise_for_status()
     return response.json()['id']
